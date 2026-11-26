@@ -13,33 +13,42 @@ from validators import (
 
 def get_money_amount(prompt):
      while True :
-          try:
-               money_amount = str(input(f'{prompt}'))
-               pattern = r'[0-9]+(\.[0-9]{1,2})?'
-               if not re.fullmatch(pattern , money_amount.strip()):
-                    raise ValueError('Please enter valid money amount!')
-               validate_amount(Decimal(money_amount.strip()))
-               return Decimal(money_amount.strip())
-          except ValueError as error:
-               print(error)
+          
+               money_amount = str(input(f'{prompt} (or type "cancel" to go back ): ').strip())
+               if money_amount.lower() == 'cancel':
+                    return None
+               try:
+                    pattern = r'[0-9]+(\.[0-9]{1,2})?'
+                    if not re.fullmatch(pattern , money_amount.strip()):
+                         raise ValueError('Please enter valid money amount!')
+                    return validate_amount(Decimal(money_amount.strip()))
+              
+               except ValueError as error:
+                    print(error)
 
 def get_name():
      while True :
-          try:
-               owner = input('Enter your name: ')
+          
+               owner = str(input('Enter your name!(or type "cancel" to go back ): ').strip())
+               if owner.lower() == 'cancel':
+                     return None 
+               
                pattern = r'[A-Za-z]+ [A-Za-z]+'
-               if not re.fullmatch(pattern , owner.strip()):
-                    raise ValueError('Please enter valid name!')
-               return owner.strip()
-          except ValueError as error:
-               print(error)
+               try:
+                    if not re.fullmatch(pattern , owner.strip()):
+                         raise ValueError('Please enter valid name!')
+                    return validate_name(owner).strip()
+               except ValueError as error:
+                    print(error)
 def get_id(prompt):
      while True:
-          try:
-               account_id = str(input(prompt))
-               return validate_id(account_id)
-          except ValueError as e:
-               print(e)
+               account_id = str(input(f'{prompt}(or type "cancel" to go back ): ').strip())
+               if account_id.lower() == 'cancel':
+                     return None 
+               try:
+                    return validate_id(account_id)
+               except ValueError as e:
+                    print(e)
 
 
 

@@ -88,7 +88,10 @@ def main():
                     print()
                 elif option == '2':
                     try:
-                        deposit_amount = get_money_amount('Please enter the amount that you want to deposit!\nAmount: ')
+                        deposit_amount = get_money_amount('Please enter the amount that you want to deposit!')
+                        if deposit_amount is None:
+                            print('Operation cancelled.')
+                            continue
                         print('='*width)
                         print(account_in_use.deposit(deposit_amount))
                     except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
@@ -96,7 +99,10 @@ def main():
                     print('='*width)
                 elif option == '3':
                     try:
-                        withdraw_amount = get_money_amount('Please enter the amount that you want to withdraw!\nAmount: ')
+                        withdraw_amount = get_money_amount('Please enter the amount that you want to withdraw!')
+                        if withdraw_amount is None:
+                            print('Operation cancelled')
+                            continue
                         print('='*width)
                         print(account_in_use.withdraw(withdraw_amount)) 
                     except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
@@ -104,8 +110,14 @@ def main():
                     print('='*width)              
                 elif option == '4':
                     try:
-                        transfer_amount = get_money_amount('Please enter the amount that you want to transfer!\nAmount: ')
-                        receiver_id = get_id('Please enter the Account ID of the receiver!\nReceiver ID: ')
+                        transfer_amount = get_money_amount('Please enter the amount that you want to transfer!')
+                        if transfer_amount is None:
+                            print('Operation cancelled')
+                            continue
+                        receiver_id = get_id('Please enter the Account ID of the receiver!')
+                        if receiver_id is None:
+                            print('Operation cancelled')
+                            continue
                         print('='*width)
                         transaction_approved = False
                         while transaction_approved is False:
@@ -140,6 +152,9 @@ def main():
 
         elif option == '1':
             owner_name = get_name()
+            if owner_name is None:
+                print('Operation cancelled')
+                continue
             
             try:
                     account_in_use = Bank().create_account(owner_name)
