@@ -2,12 +2,15 @@ import uuid
 from decimal import Decimal
 import re
 def validate_amount(amount):
+     max_amount = Decimal('100000.00')
      if not isinstance(amount, Decimal) or not amount.is_finite():
         raise ValueError('Please enter valid amount!')
      if amount <= 0:
         raise ValueError('Please enter valid amount!')
      if amount.normalize().as_tuple().exponent < -2:
         raise ValueError('Amount cannot have more than 2 decimal places!')
+     if amount> max_amount:
+         raise ValueError(f'Amount cannot exceed {max_amount}!')
      return amount
 
 def validate_name(owner):
