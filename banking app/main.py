@@ -66,10 +66,8 @@ def main():
                     account_info = get_account(account_id)
                     account_in_use = BankAccount(*account_info)
                     loged_in = True
-                except ValueError as e:
-                    print(f"Error: {e}")
-                except LookupError as e:
-                    print(f"Error: {e}")
+                except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
+                    handle_error(e)
             if not loged_in:
                 continue
             print()
@@ -115,6 +113,9 @@ def main():
                             print('Operation cancelled')
                             continue
                         receiver_id = get_id('Please enter the Account ID of the receiver!')
+                        if account_id == receiver_id:
+                            print("You cannot transfer to yourself!")
+                            continue
                         if receiver_id is None:
                             print('Operation cancelled')
                             continue
@@ -151,12 +152,12 @@ def main():
 
 
         elif option == '1':
-            owner_name = get_name()
-            if owner_name is None:
-                print('Operation cancelled')
-                continue
-            
+
             try:
+                    owner_name = get_name()
+                    if owner_name is None:
+                        print('Operation cancelled')
+                        continue
                     account_in_use = Bank().create_account(owner_name)
                     print('='*width)
                     text='account created successfully!'
@@ -174,9 +175,9 @@ def main():
                     print('='*width)
                     print()
 
-                    break
-            except ValueError as e:
-                    print(f'Error: {e}')
+                    continue
+            except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
+                    handle_error(e)
         else:
             print('Please enter a number from the list below')
 if __name__=="__main__":
