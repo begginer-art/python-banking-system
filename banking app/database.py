@@ -142,6 +142,10 @@ def transfer_money(sender_id,receiver_id,amount):
     cursor = None 
     try:
         cursor= connection.cursor()
+        for locked_id in sorted((sender_id,receiver_id)):
+            cursor.execute('select 1 from accounts where account_id = %s for update',(locked_id,))
+            if cursor.fetchone() is None:
+                raise ValueError('Account not found!')
         cursor.execute(sql_sen, (amount,sender_id,amount,))
         if cursor.rowcount == 0:
             raise ValueError('Insufficient funds!')
