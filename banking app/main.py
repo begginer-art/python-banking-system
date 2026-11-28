@@ -20,7 +20,7 @@ def main():
             Account ID: {receiver_id}
             Amount: {transfer_amount}\n'''
 
-                                f'Do you want to procede with this transaction?\n'
+                                f'Do you want to proceed with this transaction?\n'
                                 f'1. Yes\n'
                                 f'2. No\n'
                                 f'{'-'* width}\n'
@@ -33,7 +33,7 @@ def main():
             print(f"Warning: {error}")
         elif isinstance(error , mysql.connector.Error):
             logging.exception("Database Error")
-            print(f"A database error occureed. Please try again!")
+            print(f"A database error occurred. Please try again!")
         else:
             logging.exception("Unexpected application error")
             print("An unexpected error occurred has happend. Please try again.")
@@ -170,7 +170,7 @@ def main():
                     print()
                     print(f'Account ID: {account_in_use.account_id}')
                     print()
-                    print('Please keep youe Account ID safe. You will need it to log in to youe account.')
+                    print('Please keep your Account ID safe. You will need it to log in to your account.')
                     print()
                     print('='*width)
                     print()
