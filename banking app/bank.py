@@ -6,9 +6,10 @@ from validators import (
     validate_amount,
     validate_balance,
     validate_id,
-    validate_name
+    validate_name,
+    validate_password
 )
-
+import bcrypt
 
 
 def get_money_amount(prompt):
@@ -50,13 +51,26 @@ def get_id(prompt):
                except ValueError as e:
                     print(e)
 
-
-
+def get_password():
+     while True:
+            user_password = str(input(f'Password: '))
+            try:
+               return validate_password(user_password)
+            except ValueError as e :
+                  print(e)
+def hash_password(password):
+     try:
+          password_hash=bcrypt.hashpw(password.encode('utf-8'),bcrypt.gensalt())
+          return password_hash
+     except ValueError as e :
+           print(e)
 class BankAccount():
      def __init__(self,owner,account_id,balance =Decimal('0.00')):
-          self.__balance =validate_balance(balance)                             
           self.owner = validate_name(owner)
           self.account_id = validate_id(account_id)
+          
+          self.__balance =validate_balance(balance)                             
+
           
      @property
      def balance(self):
@@ -116,11 +130,17 @@ class BankAccount():
 class Bank():
 
 
-     def create_account(self,owner):
+     def create_account(self,owner,account_pass):
           account_id = str(uuid.uuid4())
           account = BankAccount(owner,account_id)
-          save_account(account_id,account.owner)
+          save_account(account_id,account.owner,hash_password(account_pass))
           return account
+     def verify_login(account_id,password):
+          try:
+               return bcrypt.checkpw(password.encode('utf-8'),get_account(account_id)[3].encode('utf-8'))
+          except ValueError as e :
+                print(e)
+          
      
      
      

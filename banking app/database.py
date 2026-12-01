@@ -22,15 +22,15 @@ def get_connection():
         password = os.getenv('DB_PASSWORD'),
         database= os.getenv('DB_NAME')
     )
-def save_account(account_id,owner):
+def save_account(account_id,owner,account_pass):
     connection= get_connection()
     cursor = None
     sql = '''
-        insert into accounts(account_id,owner) values(%s,%s)
+        insert into accounts(account_id,owner,password_hash) values(%s,%s,%s)
     '''
     try:
         cursor =connection.cursor()
-        cursor.execute(sql,(account_id,owner.strip()))
+        cursor.execute(sql,(account_id,owner.strip(),account_pass))
         connection.commit()
     except Exception as e:
         connection.rollback()
@@ -47,7 +47,7 @@ def get_account(account_id):
     connection = get_connection()
     cursor = None 
     sql = '''
-        select owner,account_id,balance
+        select owner,account_id,balance,password_hash
         from accounts
         where account_id = %s
         '''
@@ -160,9 +160,9 @@ def transfer_money(sender_id,receiver_id,amount):
     finally:
         try:
             if cursor is not None:
-                cursor.close()
+                    cursor.close()
         finally:
-            connection.close()
+                connection.close()
 def get_history(account_id):
     account_id = validate_id(account_id)
     sql = '''

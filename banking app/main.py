@@ -2,8 +2,8 @@ import mysql.connector
 import logging
 from validators import option_validator
 from bank import (
-    get_account,Bank,BankAccount,get_money_amount,get_id,get_history,get_name)
-
+    get_account,Bank,BankAccount,get_money_amount,get_id,get_name,get_password,)
+import bcrypt
 logging.basicConfig(
     filename='banking_app.log',
     level=logging.ERROR,
@@ -56,99 +56,120 @@ def main():
             print(f"Thank you for using our app.")
             break
         elif option == '2':
-            loged_in = False
-            while loged_in is False:
-                account_id = input(f'Please enter your Account ID or 0 to return to the main menu!\nAccount ID: ')
-                if account_id == '0':
-                    print("\nReturning to main menu...")
-                    break
-                try:
-                    account_info = get_account(account_id)
-                    account_in_use = BankAccount(*account_info)
-                    loged_in = True
-                except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
-                    handle_error(e)
-            if not loged_in:
-                continue
-            print()
-            text = f'WELCOME, {account_in_use.owner.upper()} '
-            while True:
-                print(text.center(width,'='))
-                print()
-                print("1. Check balance\n2. Deposit money\n3. Withdraw money\n4. Transfer money\n5. Transaction history\n6. log out")
-                print()
-                option = option_validator()
-                print()
-                if option == '1':
-                    print('='*width)
-                    print(f"Your account balance is {account_in_use.balance}$")
-                    print('='*width)
+            first_page = False
+            while first_page is False: 
+                loged_in = False
+                while loged_in is False:
+                    account_id = input(f'Please enter your Account ID or 0 to return to the main menu!\nAccount ID: ')
+                    if account_id == '0':
+                        first_page = True
+                        print("\nReturning to main menu...")
+                        break
+                    try:
+                        account_info = get_account(account_id)
+                        remaining_tries = 5 
+                        print(f"Plese enter your password\nPlease note that your have {remaining_tries} remaining tries ")
+                        while remaining_tries>0:
+                            password = get_password()
+                            password_is_valid = Bank.verify_login(account_id,password)
+                            if  password_is_valid:
+                                loged_in = True
+                                remaining_tries = 0
+                            else :
+                                remaining_tries-=1
+                                print(f"Wrong password!{remaining_tries} remaining tries left")
+                                if remaining_tries == 0:
+                                    first_page = True
+                        if loged_in:
+                            account_in_use = BankAccount(account_info[0],account_info[1],account_info[2])
+                    except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
+                        handle_error(e)
+                        
+                    if not loged_in:
+                        break
                     print()
-                elif option == '2':
-                    try:
-                        deposit_amount = get_money_amount('Please enter the amount that you want to deposit!')
-                        if deposit_amount is None:
-                            print('Operation cancelled.')
-                            continue
-                        print('='*width)
-                        print(account_in_use.deposit(deposit_amount))
-                    except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
-                        handle_error(e)
-                    print('='*width)
-                elif option == '3':
-                    try:
-                        withdraw_amount = get_money_amount('Please enter the amount that you want to withdraw!')
-                        if withdraw_amount is None:
-                            print('Operation cancelled')
-                            continue
-                        print('='*width)
-                        print(account_in_use.withdraw(withdraw_amount)) 
-                    except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
-                        handle_error(e)
-                    print('='*width)              
-                elif option == '4':
-                    try:
-                        transfer_amount = get_money_amount('Please enter the amount that you want to transfer!')
-                        if transfer_amount is None:
-                            print('Operation cancelled')
-                            continue
-                        receiver_id = get_id('Please enter the Account ID of the receiver!')
-                        if account_id == receiver_id:
-                            print("You cannot transfer to yourself!")
-                            continue
-                        if receiver_id is None:
-                            print('Operation cancelled')
-                            continue
-                        print('='*width)
-                        transaction_approved = False
-                        while transaction_approved is False:
-                            confirmation = confirmation_logic('transfer')
-                            if confirmation == '1':
-                                print()
-                                print(account_in_use.transfer(receiver_id,transfer_amount))
-                                transaction_approved = True    
-                                break
-                            elif confirmation == '2':
-                                print()
-                                print("Transaction cancelled.")
-                                break
-                            else:
-                                print()
-                                print("Invalid option.")
-                    except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
-                        handle_error(e)
-                            
-                elif option == '5':
-                    try:
-                        account_in_use.show_history()
-                    except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
-                        handle_error(e)
-                elif option == '6':
-                    print("Logging off ... ")
-                    break
-                else:
-                    print('Please enter a number from the list below')
-                print('='*width)    
+                    text = f'WELCOME, {account_in_use.owner.upper()} '
+                    while True:
+                        print(text.center(width,'='))
+                        print()
+                        print("1. Check balance\n2. Deposit money\n3. Withdraw money\n4. Transfer money\n5. Transaction history\n6. log out")
+                        print()
+                        option = option_validator()
+                        print()
+                        if option == '1':
+                            print('='*width)
+                            print(f"Your account balance is {account_in_use.balance}$")
+                            print('='*width)
+                            print()
+                        elif option == '2':
+                            try:
+                                deposit_amount = get_money_amount('Please enter the amount that you want to deposit!')
+                                if deposit_amount is None:
+                                    print('Operation cancelled.')
+                                    continue
+                                print('='*width)
+                                print(account_in_use.deposit(deposit_amount))
+                            except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
+                                handle_error(e)
+                            print('='*width)
+                        elif option == '3':
+                            try:
+                                withdraw_amount = get_money_amount('Please enter the amount that you want to withdraw!')
+                                if withdraw_amount is None:
+                                    print('Operation cancelled')
+                                    continue
+                                print('='*width)
+                                print(account_in_use.withdraw(withdraw_amount)) 
+                            except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
+                                handle_error(e)
+                            print('='*width)              
+                        elif option == '4':
+                            try:
+                                transfer_amount = get_money_amount('Please enter the amount that you want to transfer!')
+                                if transfer_amount is None:
+                                    print('Operation cancelled')
+                                    continue
+                                receiver_id = get_id('Please enter the Account ID of the receiver!')
+                                if account_id == receiver_id:
+                                    print("You cannot transfer to yourself!")
+                                    continue
+                                if receiver_id is None:
+                                    print('Operation cancelled')
+                                    continue
+                                print('='*width)
+                                transaction_approved = False
+                                while transaction_approved is False:
+                                    confirmation = confirmation_logic('transfer')
+                                    if confirmation == '1':
+                                        print()
+                                        print(account_in_use.transfer(receiver_id,transfer_amount))
+                                        transaction_approved = True    
+                                        break
+                                    elif confirmation == '2':
+                                        print()
+                                        print("Transaction cancelled.")
+                                        break
+                                    else:
+                                        print()
+                                        print("Invalid option.")
+                            except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
+                                handle_error(e)
+                                    
+                        elif option == '5':
+                            try:
+                                account_in_use.show_history()
+                            except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
+                                handle_error(e)
+                        elif option == '6':
+                            loged_in = False
+                            first_page = True
+                            print("Logging off ... ")
+                            break
+                        else:
+                            print('Please enter a number from the list below')
+                        print('='*width)   
+                    if first_page:
+                        break 
 
 
         elif option == '1':
@@ -158,7 +179,8 @@ def main():
                     if owner_name is None:
                         print('Operation cancelled')
                         continue
-                    account_in_use = Bank().create_account(owner_name)
+                    account_pass = get_password()
+                    account_in_use = Bank().create_account(owner_name,account_pass)
                     print('='*width)
                     text='account created successfully!'
                     print(text.upper().center(width))
@@ -170,7 +192,7 @@ def main():
                     print()
                     print(f'Account ID: {account_in_use.account_id}')
                     print()
-                    print('Please keep your Account ID safe. You will need it to log in to your account.')
+                    print('Please keep your Account ID and Password safe. You will need them to log into your account.')
                     print()
                     print('='*width)
                     print()

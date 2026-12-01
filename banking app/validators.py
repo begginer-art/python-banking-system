@@ -1,6 +1,7 @@
 import uuid
 from decimal import Decimal
 import re
+import bcrypt
 def validate_amount(amount):
      max_amount = Decimal('100000.00')
      if not isinstance(amount, Decimal) or not amount.is_finite():
@@ -49,3 +50,11 @@ def option_validator():
                return str(option).strip()
           except ValueError as e:
               print(e)
+def validate_password(password):
+    if len(password)<8:
+        raise ValueError('Password is too short!')
+    if ' ' in password:
+        raise ValueError("Please make sure that you are not using any spaces in your password!")
+    if len(password.encode('utf-8'))>72:
+        raise ValueError('Password cannot exceed 72 bytes!')
+    return password
