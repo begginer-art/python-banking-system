@@ -10,8 +10,8 @@ logging.basicConfig(
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
 def main():
-    def confirmation_logic(opertaion):
-        if opertaion == 'transfer': 
+    def confirmation_logic(operataion):
+        if operataion == 'transfer': 
             confirmation=str(input(
                                 f'''
             Transfer summary
@@ -58,8 +58,8 @@ def main():
         elif option == '2':
             first_page = False
             while first_page is False: 
-                loged_in = False
-                while loged_in is False:
+                logged_in = False
+                while logged_in is False:
                     account_id = input(f'Please enter your Account ID or 0 to return to the main menu!\nAccount ID: ')
                     if account_id == '0':
                         first_page = True
@@ -68,24 +68,24 @@ def main():
                     try:
                         account_info = get_account(account_id)
                         remaining_tries = 5 
-                        print(f"Plese enter your password\nPlease note that your have {remaining_tries} remaining tries ")
+                        print(f"Please enter your password\nPlease note that you have {remaining_tries} remaining tries ")
                         while remaining_tries>0:
                             password = get_password()
                             password_is_valid = Bank.verify_login(account_id,password)
                             if  password_is_valid:
-                                loged_in = True
+                                logged_in = True
                                 remaining_tries = 0
                             else :
                                 remaining_tries-=1
-                                print(f"Wrong password!{remaining_tries} remaining tries left")
+                                print(f"Wrong password! {remaining_tries} remaining tries left")
                                 if remaining_tries == 0:
                                     first_page = True
-                        if loged_in:
+                        if logged_in:
                             account_in_use = BankAccount(account_info[0],account_info[1],account_info[2])
                     except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
                         handle_error(e)
                         
-                    if not loged_in:
+                    if not logged_in:
                         break
                     print()
                     text = f'WELCOME, {account_in_use.owner.upper()} '
@@ -161,7 +161,7 @@ def main():
                             except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:
                                 handle_error(e)
                         elif option == '6':
-                            loged_in = False
+                            logged_in = False
                             first_page = True
                             print("Logging off ... ")
                             break
@@ -179,23 +179,43 @@ def main():
                     if owner_name is None:
                         print('Operation cancelled')
                         continue
+                    print('Enter your password or "cancel" to return to the main menu')
                     account_pass = get_password()
-                    account_in_use = Bank().create_account(owner_name,account_pass)
-                    print('='*width)
-                    text='account created successfully!'
-                    print(text.upper().center(width))
-                    print('='*width)
-                    print()
-                    print(f'Welcome, {account_in_use.owner}!')
-                    print()
-                    print('Your account has been created successfully.')
-                    print()
-                    print(f'Account ID: {account_in_use.account_id}')
-                    print()
-                    print('Please keep your Account ID and Password safe. You will need them to log into your account.')
-                    print()
-                    print('='*width)
-                    print()
+                    if account_pass is None :
+                        print('Returning to main menu')
+                        continue
+                    print(f'Confirm your password or "cancel" to return to the main menu')
+                    account_pass_confirmation = get_password()
+                    if account_pass_confirmation is None:
+                        print('Returning to main menu')
+                        continue
+                    while account_pass_confirmation!=account_pass:
+                        print()
+                        print(f'Passwords do not match.Try again!')
+                        print()
+                        print(f'Confirm your password or "cancel" to return to the main menu')
+                        account_pass_confirmation = get_password()
+                        if account_pass_confirmation is None:
+                            print()
+                            print('Returning to main menu')
+                            break
+                    if account_pass == account_pass_confirmation:
+                            account_in_use = Bank().create_account(owner_name,account_pass)
+                            print('='*width)
+                            text='account created successfully!'
+                            print(text.upper().center(width))
+                            print('='*width)
+                            print()
+                            print(f'Welcome, {account_in_use.owner}!')
+                            print()
+                            print('Your account has been created successfully.')
+                            print()
+                            print(f'Account ID: {account_in_use.account_id}')
+                            print()
+                            print('Please keep your Account ID and Password safe. You will need them to log into your account.')
+                            print()
+                            print('='*width)
+                            print()
 
                     continue
             except(ValueError,LookupError,RuntimeError,mysql.connector.Error)as e:

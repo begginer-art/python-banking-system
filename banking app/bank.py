@@ -10,6 +10,7 @@ from validators import (
     validate_password
 )
 import bcrypt
+import pwinput
 
 
 def get_money_amount(prompt):
@@ -53,7 +54,9 @@ def get_id(prompt):
 
 def get_password():
      while True:
-            user_password = str(input(f'Password: '))
+            user_password = pwinput.pwinput(prompt='Password: ',mask='*')
+            if user_password.lower() == 'cancel':
+                  return None
             try:
                return validate_password(user_password)
             except ValueError as e :
@@ -136,10 +139,7 @@ class Bank():
           save_account(account_id,account.owner,hash_password(account_pass))
           return account
      def verify_login(account_id,password):
-          try:
-               return bcrypt.checkpw(password.encode('utf-8'),get_account(account_id)[3].encode('utf-8'))
-          except ValueError as e :
-                print(e)
+          return bcrypt.checkpw(password.encode('utf-8'),get_account(account_id)[3].encode('utf-8'))
           
      
      

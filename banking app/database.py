@@ -34,7 +34,6 @@ def save_account(account_id,owner,account_pass):
         connection.commit()
     except Exception as e:
         connection.rollback()
-        print(e)
         raise
     finally:
         try:
