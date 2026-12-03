@@ -10,8 +10,8 @@ logging.basicConfig(
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
 def main():
-    def confirmation_logic(operataion):
-        if operataion == 'transfer': 
+    def confirmation_logic(operation):
+        if operation == 'transfer': 
             confirmation=str(input(
                                 f'''
             Transfer summary
@@ -36,7 +36,7 @@ def main():
             print(f"A database error occurred. Please try again!")
         else:
             logging.exception("Unexpected application error")
-            print("An unexpected error occurred has happend. Please try again.")
+            print("An unexpected error occurred has happened. Please try again.")
     while True:
         text= 'PYTHON BANKING APP'
         width = 50
@@ -68,9 +68,13 @@ def main():
                     try:
                         account_info = get_account(account_id)
                         remaining_tries = 5 
-                        print(f"Please enter your password\nPlease note that you have {remaining_tries} remaining tries ")
+                        print(f"Please enter your password or 'cancel' to return to the main menu\nPlease note that you have {remaining_tries} remaining tries ")
                         while remaining_tries>0:
                             password = get_password()
+                            if password is None:
+                                print('Returning to main menu')
+                                first_page = True
+                                break
                             password_is_valid = Bank.verify_login(account_id,password)
                             if  password_is_valid:
                                 logged_in = True
@@ -191,7 +195,7 @@ def main():
                         continue
                     while account_pass_confirmation!=account_pass:
                         print()
-                        print(f'Passwords do not match.Try again!')
+                        print(f'Passwords do not match. Try again!')
                         print()
                         print(f'Confirm your password or "cancel" to return to the main menu')
                         account_pass_confirmation = get_password()

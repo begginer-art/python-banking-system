@@ -3,9 +3,7 @@ import os
 from dotenv import load_dotenv
 from validators import (
     validate_amount,
-    validate_balance,
-    validate_id,
-    validate_name
+    validate_id
 )
 
 load_dotenv()

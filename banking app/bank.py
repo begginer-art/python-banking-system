@@ -62,11 +62,10 @@ def get_password():
             except ValueError as e :
                   print(e)
 def hash_password(password):
-     try:
+     
           password_hash=bcrypt.hashpw(password.encode('utf-8'),bcrypt.gensalt())
           return password_hash
-     except ValueError as e :
-           print(e)
+
 class BankAccount():
      def __init__(self,owner,account_id,balance =Decimal('0.00')):
           self.owner = validate_name(owner)
@@ -134,6 +133,7 @@ class Bank():
 
 
      def create_account(self,owner,account_pass):
+          validate_password(account_pass)
           account_id = str(uuid.uuid4())
           account = BankAccount(owner,account_id)
           save_account(account_id,account.owner,hash_password(account_pass))
