@@ -1,184 +1,359 @@
-# Python Banking System (MySQL)
 
-A command-line banking app built as a learning project with Python and MySQL. Users can create an account, log in with a hashed password, deposit, withdraw, transfer money to other accounts and view their transaction history.
 
+# Python Banking System
 ![Python](https://img.shields.io/badge/Python-3.12%2B-blue) ![MySQL](https://img.shields.io/badge/MySQL-8.0.16%2B-orange) ![Status](https://img.shields.io/badge/status-learning%20project-lightgrey)
 
-## Table of contents
+A command-line banking simulation built with **Python and MySQL**.
+
+This project lets users create accounts, log in, manage fictional balances, transfer money, and view transaction history. I built it to practice object-oriented programming, database transactions, input validation, and password hashing.
+
+> **Educational use only:** This application simulates banking operations with fictional money. It is not intended for real financial transactions or production use.
+
+## Table of Contents
 
 - [Features](#features)
-- [What I focused on](#what-i-focused-on)
-- [Requirements](#requirements)
-- [Setup](#setup)
-- [Usage](#usage)
-- [Project structure](#project-structure)
-- [Database schema](#database-schema)
-- [Testing](#testing)
-- [Known limitations](#known-limitations)
-- [Possible next steps](#possible-next-steps)
+- [Technologies](#technologies)
+- [Getting Started](#getting-started)
+- [Using the Application](#using-the-application)
+- [Input Rules](#input-rules)
+- [Project Structure](#project-structure)
+- [Database Design](#database-design)
+- [Implementation Highlights](#implementation-highlights)
+- [Known Limitations](#known-limitations)
+- [What I Learned](#what-i-learned)
 
 ## Features
 
-- Account creation with password confirmation
-- Login with bcrypt-hashed passwords (5 attempts per login) and masked password input
-- Deposit, withdraw and transfer (transfers show a summary and ask for confirmation)
-- Transaction history with "transfer in" / "transfer out" labels
-- Money handled with Python's `Decimal` (no floating-point errors), maximum 100,000.00 per transaction
-- Every input prompt accepts `cancel` to go back
+- **Account creation** with a generated UUID account ID.
+- **Password confirmation** during registration.
+- **Masked password entry** and bcrypt password hashing.
+- **Login** with a five-attempt counter per login session.
+- **Balance display** for the logged-in account.
+- **Deposits and withdrawals** with amount validation.
+- **Transfers** between accounts, with a confirmation summary.
+- **Transaction history** showing deposits, withdrawals, and incoming or outgoing transfers.
+- **Cancellation** at supported prompts.
+- **Database error logging** to `banking_app.log`.
 
-## What I focused on
+## Technologies
 
-- **Data integrity:** the schema uses `CHECK` and `FOREIGN KEY` constraints, so the database itself rejects negative balances, zero amounts, transactions pointing to accounts that don't exist, and malformed transaction rows.
-- **Concurrency:** transfers use `SELECT ... FOR UPDATE` and lock both accounts in a fixed (sorted) order to avoid deadlocks. Withdrawals use a conditional `UPDATE ... WHERE balance >= amount`, so a balance can never go below zero.
-- **Security:** parameterized queries (no SQL injection), salted bcrypt password hashing, passwords limited to 72 bytes (bcrypt's limit), and database credentials kept in a `.env` file that is not committed.
-- **Error handling:** expected errors (invalid input, insufficient funds, account not found) show a clear message. Database and unexpected errors are written to `banking_app.log` and the user sees a generic message.
+| Technology | Purpose |
+|---|---|
+| Python | Application logic and command-line interface |
+| MySQL | Persistent account and transaction storage |
+| MySQL Connector/Python | Communication with the database |
+| bcrypt | Password hashing and verification |
+| python-dotenv | Loading local database configuration |
+| pwinput | Masked password entry |
+| Decimal | Decimal arithmetic for monetary values |
+| UUID | Generating account identifiers |
 
-## Requirements
+## Getting Started
 
-- Python 3.12 or newer
-- MySQL 8.0.16+ or MariaDB 10.2+ (older versions ignore `CHECK` constraints)
-- Git
+### Prerequisites
 
-## Setup
+- Python **3.12 or newer**
+- MySQL **8.0.16 or newer**
+- Git, or a downloaded copy of this repository
+- A running MySQL server and suitable database credentials
 
 ### 1. Clone the repository
 
-```powershell
+```bash
 git clone https://github.com/begginer-art/python-banking-system.git
 cd python-banking-system
 cd "banking app"
 ```
 
-The project files are inside the `banking app` folder, so all the commands below run from there. The quotes are needed because the folder name has a space.
+The application files are inside the `banking app` directory. Run the remaining commands from that directory. The quotes are needed because the folder name contains a space.
 
-### 2. Create a virtual environment and install the dependencies
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it using the command for your terminal. When it is active, your prompt starts with `(.venv)`.
+
+**Windows PowerShell:**
 
 ```powershell
-python -m venv .venv
 Set-ExecutionPolicy -Scope Process RemoteSigned
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
 ```
 
-- `Set-ExecutionPolicy -Scope Process RemoteSigned` lets PowerShell run the activation script. It only affects the current window. Without it, activation may fail with "running scripts is disabled on this system".
-- After activation, your prompt starts with `(.venv)`.
-- On macOS / Linux, skip the `Set-ExecutionPolicy` line and activate with `source .venv/bin/activate`.
+The first line allows PowerShell to run the activation script. It only affects the current window. Without it, activation may fail with "running scripts is disabled on this system".
 
-### 3. Create the database
+**macOS or Linux:**
 
-The file `banking_app.sql` creates the `banking_app` database and its two tables (`accounts` and `transactions`). Run it **once**, using either method:
+```bash
+source .venv/bin/activate
+```
 
-**Option A: MySQL Workbench**
+### 3. Install dependencies
 
-1. Open MySQL Workbench and connect to your local server.
-2. Open `banking_app.sql` (File > Open SQL Script).
-3. Click the lightning bolt icon to run the whole script.
+```bash
+python -m pip install -r requirements.txt
+```
 
-**Option B: MySQL Command Line Client**
+### 4. Create the database
 
-1. Open the MySQL Command Line Client (or run `mysql -u root -p` if `mysql` is on your PATH) and enter your password.
-2. Run the script with `source`. Use forward slashes in the path:
+The `banking_app.sql` file contains the database setup. It creates the `banking_app` database and the `accounts` and `transactions` tables.
+
+**Using MySQL Workbench:**
+
+1. Connect to your MySQL server.
+2. Open `banking_app.sql`.
+3. Review and execute the script.
+
+**Using the MySQL command-line client:**
+
+Connect using a MySQL account with permission to create the database:
+
+```bash
+mysql -u your_mysql_user -p
+```
+
+Then run the script using its full path:
 
 ```sql
-source C:/full/path/to/banking_app.sql
+SOURCE /full/path/to/banking_app.sql;
 ```
 
-3. Check that it worked:
+On Windows, use forward slashes in the path:
 
 ```sql
-use banking_app;
-show tables;
+SOURCE C:/full/path/to/banking_app.sql;
 ```
 
-You should see `accounts` and `transactions`.
+Confirm that the tables exist:
 
-### 4. Configure the database connection
+```sql
+USE banking_app;
+SHOW TABLES;
+```
 
-Copy the example file and fill in your MySQL details:
+You should see:
+
+```text
+accounts
+transactions
+```
+
+> **Windows notes:**
+> - If PowerShell says `mysql` is not recognized, the MySQL `bin` folder is not on your PATH. Open the **MySQL Command Line Client** or **MySQL Workbench** instead.
+> - In PowerShell, `mysql -u root -p < banking_app.sql` does not work, because PowerShell does not support the `<` operator. Use `SOURCE` inside the MySQL client as shown above.
+
+> **Running the script twice fails.** The script begins with `create database banking_app;`, so a second run stops with a "database exists" error. To start over, run `DROP DATABASE banking_app;` and then run the script again. **This permanently deletes all accounts and transactions.**
+>
+> The SQL file is intended for initial setup. It is not a migration script for an existing database. Do not delete existing tables unless their contents are disposable.
+
+### 5. Configure your database connection
+
+Create a file named `.env` alongside `main.py`, using `.env.example` as a template.
+
+**Windows (PowerShell or Command Prompt):**
 
 ```powershell
 copy .env.example .env
 ```
 
-Then edit `.env`:
+**macOS or Linux:**
 
+```bash
+cp .env.example .env
 ```
+
+Then open `.env` in a text editor and fill in your values:
+
+```dotenv
 DB_HOST=localhost
 DB_USER=your_mysql_user
 DB_PASSWORD=your_mysql_password
 DB_NAME=banking_app
 ```
 
-`.env` is listed in `.gitignore`, so your password is never committed.
+Replace the placeholders with your local database settings. `DB_NAME` must be `banking_app`, the name the SQL script creates.
 
-### 5. Run the app
+### 6. Start the application
 
-```powershell
+```bash
 python main.py
 ```
 
-## Usage
+If something goes wrong with the database, the full error is written to `banking_app.log` in the same folder.
 
-1. Choose **1. Create an account**, enter a two-word name and a password (8 to 72 bytes, no spaces). You will get an account ID. **Save it**, because you need it to log in.
-2. Choose **2. Log in** and enter your account ID and password.
-3. From the account menu you can check your balance, deposit, withdraw, transfer to another account ID, view your history, or log out.
+## Using the Application
 
-To try a transfer, create two accounts, deposit money into one, and send it to the other using its account ID.
+### Main menu
 
-Press Ctrl+C at any time to exit.
+```text
+1. Create an account
+2. Log in
+3. Exit
+```
 
+### Create an account
 
-## Project structure
+1. Select **Create an account**.
+2. Enter your name.
+3. Enter and confirm your password.
+4. Save the generated account ID.
 
-| File | Purpose |
+New accounts start with a balance of **0.00**.
+
+You need your account ID and password to log in. Account recovery is not currently available.
+
+### Log in
+
+Select **Log in**, then enter your account ID and password.
+
+Enter `0` at the account ID prompt to return to the main menu, or enter `cancel` at the password prompt.
+
+### Account menu
+
+```text
+1. Check balance
+2. Deposit money
+3. Withdraw money
+4. Transfer money
+5. Transaction history
+6. Log out
+```
+
+### Transfer money
+
+1. Enter the transfer amount.
+2. Enter the recipient's account ID.
+3. Review the recipient and amount.
+4. Confirm or cancel the transfer.
+
+To try this workflow, create two fictional accounts, deposit funds into one, and transfer money to the other.
+
+### View transaction history
+
+History entries show the transaction ID, type, amount, and timestamp.
+
+Transfers also show the other account's name and ID, with an incoming or outgoing label.
+
+## Input Rules
+
+| Input | Rules |
 |---|---|
-| `main.py` | Menus, user flow and error handling |
-| `bank.py` | `Bank` and `BankAccount` classes, input helpers, password hashing |
-| `database.py` | All SQL queries and transactions |
-| `validators.py` | Input validation (amounts, names, IDs, passwords) |
-| `banking_app.sql` | Database schema |
-| `.env.example` | Template for database settings |
-| `requirements.txt` | Python dependencies |
+| Name | Exactly two words containing the letters A–Z, separated by one space |
+| Password | At least 8 characters, no literal spaces, and no more than 72 UTF-8 bytes |
+| Account ID | Canonical lowercase UUID format |
+| Amount | Greater than zero, with at most two decimal places in prompted input |
+| Per-operation limit | Maximum amount of `100000.00` |
 
-## Database schema
+Password length in characters and UTF-8 bytes may differ for non-ASCII characters.
 
-**accounts**
+Type `cancel` at supported prompts to stop the current operation. Menus use their displayed numbered options instead.
 
-| Column | Type | Notes |
-|---|---|---|
-| `account_id` | CHAR(36) | Primary key (UUID) |
-| `owner` | VARCHAR(100) | Not null |
-| `balance` | DECIMAL(12,2) | Default 0.00, `CHECK (balance >= 0)` |
-| `password_hash` | VARCHAR(255) | bcrypt hash, not null |
-| `created_at` | TIMESTAMP | Default current time |
+Passwords are masked while you type, so nothing appears on screen. In some IDE consoles masked input does not work. Run the app from PowerShell or Windows Terminal.
 
-**transactions**
+## Project Structure
 
-| Column | Type | Notes |
-|---|---|---|
-| `transaction_id` | BIGINT | Primary key, auto increment |
-| `transaction_type` | ENUM | `deposit`, `withdraw` or `transfer` |
-| `amount` | DECIMAL(12,2) | `CHECK (amount > 0)` |
-| `account_id` | CHAR(36) | Foreign key, used for deposits and withdrawals |
-| `sender_id` | CHAR(36) | Foreign key, used for transfers |
-| `receiver_id` | CHAR(36) | Foreign key, used for transfers |
-| `time_of_transaction` | TIMESTAMP | Default current time |
+```text
+python-banking-system/
+├── README.md
+└── banking app/
+    ├── main.py
+    ├── bank.py
+    ├── database.py
+    ├── validators.py
+    ├── banking_app.sql
+    ├── requirements.txt
+    └── .env.example
+```
 
-A `CHECK` constraint makes sure deposits and withdrawals have only an `account_id`, and transfers have only a sender and a receiver.
+| File | Responsibility |
+|---|---|
+| `main.py` | Menus, registration, login, and user interaction |
+| `bank.py` | Account classes, input helpers, and password handling |
+| `database.py` | Database connections, queries, and transactions |
+| `validators.py` | Validation for amounts, balances, names, IDs, and passwords |
+| `banking_app.sql` | Initial database schema |
+| `requirements.txt` | External Python dependencies |
+| `.env.example` | Database configuration template |
 
-## Testing
+The local `.env` file and generated logs should remain outside version control.
 
-The app was tested end to end in a pseudo-terminal (create account, login, deposit, withdraw, transfer, cancel paths, database offline) and with about 900 simultaneous transfers, deposits and withdrawals. There were no errors, and the total balance matched the transaction log. These tests ran against MariaDB 10.11. They are not part of this repository, so there is no automated test suite yet.
+## Database Design
 
-## Known limitations
+### `accounts`
 
-- The 5-try login limit applies per login attempt. It resets if you go back and start the login again, so it is not a real account lockout.
-- Names must be exactly two words using the letters A to Z (John Smith) (no hyphens, accents or middle names).
-- Command-line only, with no automated test suite.
-- Not intended for real money. This is a learning project.
+Stores account information and the current balance.
 
-## Possible next steps
+| Column | Purpose |
+|---|---|
+| `account_id` | UUID account identifier and primary key |
+| `owner` | Account holder's name |
+| `balance` | Balance stored as `DECIMAL(12,2)` |
+| `password_hash` | bcrypt password hash |
+| `created_at` | Account creation timestamp |
 
-- Add automated tests (pytest)
-- Track failed login attempts in the database for a real lockout
-- Add a web or GUI front end
+### `transactions`
+
+Stores deposits, withdrawals, and transfers.
+
+| Column | Purpose |
+|---|---|
+| `transaction_id` | Auto-incrementing primary key |
+| `transaction_type` | Deposit, withdrawal, or transfer |
+| `amount` | Transaction amount |
+| `account_id` | Account used for deposits or withdrawals |
+| `sender_id` | Sending account for transfers |
+| `receiver_id` | Receiving account for transfers |
+| `time_of_transaction` | Transaction timestamp |
+
+Deposits and withdrawals use `account_id`. Transfers use `sender_id` and `receiver_id`.
+
+Foreign keys connect transaction records to accounts, while check constraints enforce balance, amount, and transaction-structure rules.
+
+## Implementation Highlights
+
+### Monetary values
+
+The application uses Python's `Decimal` rather than binary floating-point values for monetary calculations.
+
+### Password handling
+
+Passwords are hashed with bcrypt before storage. Login verification compares the entered password against the stored hash, and password entry is masked.
+
+### SQL queries
+
+User-supplied values are passed through query parameters rather than inserted directly into SQL strings.
+
+### Database transactions
+
+Balance updates and their history entries share a commit/rollback boundary. Transfers group the sender debit, recipient credit, and history entry into one database transaction.
+
+### Concurrent operations
+
+Withdrawals check available funds in the update statement. Transfers lock the participating accounts in a consistent order before modifying balances.
+
+## Known Limitations
+
+- This is an educational simulation, not production banking software.
+- The login attempt counter resets when a new login flow begins; it is not persistent account lockout.
+- Balance displays use a cached value and may not immediately reflect incoming transfers from another session.
+- Names are restricted to two ASCII alphabetic words.
+- Login entry currently applies the same password rules as registration.
+- Password reset, account recovery, and multifactor authentication are not implemented.
+- The interface is command-line only.
+
+## What I Learned
+
+This project helped me practice:
+
+- Building an interactive command-line application.
+- Organizing code across multiple Python modules.
+- Creating classes and validating object state.
+- Designing relational tables and constraints.
+- Using parameterized SQL queries.
+- Managing commits, rollbacks, and account row locks.
+- Hashing and verifying passwords.
+- Handling invalid input and cancellation.
+- Separating local credentials from source code.
+- Documenting installation steps and project limitations.
