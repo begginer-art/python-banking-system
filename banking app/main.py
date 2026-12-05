@@ -3,7 +3,7 @@ import logging
 from validators import option_validator
 from bank import (
     get_account,Bank,BankAccount,get_money_amount,get_id,get_name,get_password,)
-import bcrypt
+
 logging.basicConfig(
     filename='banking_app.log',
     level=logging.ERROR,
@@ -227,4 +227,7 @@ def main():
         else:
             print('Please enter a number from the list below')
 if __name__=="__main__":
-    main()
+    try:
+        main()
+    except(KeyboardInterrupt,EOFError):
+        print('\nExiting the application.')
