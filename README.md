@@ -11,7 +11,6 @@ A command-line banking app built as a learning project with Python and MySQL. Us
 - [Requirements](#requirements)
 - [Setup](#setup)
 - [Usage](#usage)
-- [Troubleshooting](#troubleshooting)
 - [Project structure](#project-structure)
 - [Database schema](#database-schema)
 - [Testing](#testing)
