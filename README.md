@@ -9,6 +9,23 @@ This project lets users create accounts, log in, manage fictional balances, tran
 
 > **Educational use only:** This application simulates banking operations with fictional money. It is not intended for real financial transactions or production use.
 
+## Demo
+
+**Creating an account**
+
+<img width="750" height="350" alt="Account_creation" src="https://github.com/user-attachments/assets/fd5250c2-6da4-42b1-8a87-75a7006adbb5" />
+
+
+**Transferring money, with confirmation**
+
+<img width="750" height="422" alt="transfer_full" src="https://github.com/user-attachments/assets/f1592872-3223-4ae8-8f77-6464a8fcc9c9" />
+
+
+**Transaction history**
+
+<img width="722" height="422" alt="show_history" src="https://github.com/user-attachments/assets/574e8ddd-12f1-4c07-a736-8b3721f33100" />
+
+
 ## Table of Contents
 
 - [Features](#features)
